@@ -69,17 +69,20 @@
         .glow-emerald { box-shadow: 0 0 20px -5px rgba(16, 185, 129, 0.3); }
         .glow-cyan { box-shadow: 0 0 20px -5px rgba(6, 182, 212, 0.3); }
         .glow-purple { box-shadow: 0 0 20px -5px rgba(139, 92, 246, 0.3); }
+        .glow-amber { box-shadow: 0 0 20px -5px rgba(245, 158, 11, 0.4); }
+
+        #browser-content, #terminal-output { user-select: text; }
 
         .tree-item:hover { background-color: rgba(30, 41, 66, 0.8); }
         .tree-item.active { background-color: rgba(16, 185, 129, 0.15); border-left: 2px solid #10b981; }
 
         /* Simulated Web App Styling */
-        .sim-site h1 { font-size: 2.25rem; font-weight: 800; color: #0f172a; margin-bottom: 1.25rem; letter-spacing: -0.025em; line-height: 1.2; }
-        .sim-site h2 { font-size: 1.5rem; font-weight: 700; color: #1e293b; margin-top: 1.75rem; margin-bottom: 0.75rem; }
-        .sim-site p { margin-bottom: 1.25rem; line-height: 1.75; color: #475569; font-size: 0.95rem; }
-        .sim-site a { color: #2563eb; text-decoration: none; font-weight: 600; cursor: pointer; border-bottom: 1px dashed #2563eb; transition: all 0.2s; }
-        .sim-site a:hover { color: #1d4ed8; border-bottom-style: solid; }
-        .sim-site ul { list-style-type: disc; margin-left: 1.5rem; color: #475569; margin-bottom: 1.25rem; }
+        :where(.sim-site) h1 { font-size: 2.25rem; font-weight: 800; color: #0f172a; margin-bottom: 1.25rem; letter-spacing: -0.025em; line-height: 1.2; }
+        :where(.sim-site) h2 { font-size: 1.5rem; font-weight: 700; color: #1e293b; margin-top: 1.75rem; margin-bottom: 0.75rem; }
+        :where(.sim-site) p { margin-bottom: 1.25rem; line-height: 1.75; color: #475569; font-size: 0.95rem; }
+        :where(.sim-site) a:not([class]) { color: #2563eb; text-decoration: none; font-weight: 600; cursor: pointer; border-bottom: 1px dashed #2563eb; transition: all 0.2s; }
+        :where(.sim-site) a:not([class]):hover { color: #1d4ed8; border-bottom-style: solid; }
+        :where(.sim-site) ul { list-style-type: disc; margin-left: 1.5rem; color: #475569; margin-bottom: 1.25rem; }
         
         /* Code Dump Viewer */
         .code-dump-container {
@@ -149,19 +152,19 @@
             <span class="text-[11px] font-bold uppercase tracking-wider text-amber-400 mr-1 flex items-center gap-1">
                 <i class="fa-solid fa-bolt text-amber-400 text-xs"></i> Quick Vectors:
             </span>
-            <button onclick="injectPayload('../../etc/passwd')" class="px-2 py-0.5 text-[11px] font-mono bg-cyber-800 text-emerald-400 hover:bg-emerald-500/20 hover:text-emerald-300 rounded border border-cyber-700 transition-all">
+            <button onclick="injectFor('linux', '../../../etc/passwd')" class="px-2 py-0.5 text-[11px] font-mono bg-cyber-800 text-emerald-400 hover:bg-emerald-500/20 hover:text-emerald-300 rounded border border-cyber-700 transition-all">
                 /etc/passwd
             </button>
-            <button onclick="injectPayload('../../proc/self/environ')" class="px-2 py-0.5 text-[11px] font-mono bg-cyber-800 text-cyan-400 hover:bg-cyan-500/20 hover:text-cyan-300 rounded border border-cyber-700 transition-all">
+            <button onclick="injectFor('linux', '../../../proc/self/environ')" class="px-2 py-0.5 text-[11px] font-mono bg-cyber-800 text-cyan-400 hover:bg-cyan-500/20 hover:text-cyan-300 rounded border border-cyber-700 transition-all">
                 proc/self/environ
             </button>
-            <button onclick="injectPayload('config.php')" class="px-2 py-0.5 text-[11px] font-mono bg-cyber-800 text-purple-400 hover:bg-purple-500/20 hover:text-purple-300 rounded border border-cyber-700 transition-all">
+            <button onclick="injectFor('linux', 'config.php')" class="px-2 py-0.5 text-[11px] font-mono bg-cyber-800 text-purple-400 hover:bg-purple-500/20 hover:text-purple-300 rounded border border-cyber-700 transition-all">
                 config.php
             </button>
-            <button onclick="injectPayload('..\\..\\..\\..\\Windows\\win.ini')" class="px-2 py-0.5 text-[11px] font-mono bg-cyber-800 text-amber-400 hover:bg-amber-500/20 hover:text-amber-300 rounded border border-cyber-700 transition-all">
+            <button onclick="injectFor('windows', '..\\..\\..\\..\\Windows\\win.ini')" class="px-2 py-0.5 text-[11px] font-mono bg-cyber-800 text-amber-400 hover:bg-amber-500/20 hover:text-amber-300 rounded border border-cyber-700 transition-all">
                 win.ini
             </button>
-            <button onclick="injectPayload('php://filter/convert.base64-encode/resource=config.php')" class="px-2 py-0.5 text-[11px] font-mono bg-blue-900/40 text-blue-300 hover:bg-blue-600/30 rounded border border-blue-500/30 transition-all">
+            <button onclick="injectFor('linux', 'php://filter/convert.base64-encode/resource=config.php')" class="px-2 py-0.5 text-[11px] font-mono bg-blue-900/40 text-blue-300 hover:bg-blue-600/30 rounded border border-blue-500/30 transition-all">
                 php://filter
             </button>
         </div>
@@ -179,6 +182,12 @@
                 <i class="fa-solid fa-graduation-cap text-amber-400"></i>
                 <span>Class Work: <strong id="cw-count">0/2</strong></span>
             </div>
+
+            <!-- 3D Concept Link -->
+            <a href="LFI_Concept.html" class="px-3 py-1.5 text-xs font-semibold bg-cyber-800 text-emerald-400 hover:bg-cyber-700 hover:text-emerald-300 border border-emerald-500/30 rounded-lg transition-all flex items-center gap-1.5 shadow-sm">
+                <i class="fa-solid fa-cube"></i>
+                <span class="hidden sm:inline">3D Concept</span>
+            </a>
 
             <!-- Cheat Sheet Modal Button -->
             <button onclick="openCheatSheet()" class="px-3 py-1.5 text-xs font-semibold bg-cyber-800 text-cyan-400 hover:bg-cyber-700 hover:text-cyan-300 border border-cyan-500/30 rounded-lg transition-all flex items-center gap-1.5 shadow-sm">
@@ -260,14 +269,14 @@
 
                 <!-- Nav Buttons -->
                 <div class="flex gap-1 text-slate-400">
-                    <button class="p-1 hover:bg-cyber-800 rounded transition-colors" title="Back"><i class="fa-solid fa-arrow-left text-xs"></i></button>
-                    <button class="p-1 hover:bg-cyber-800 rounded transition-colors opacity-40" title="Forward"><i class="fa-solid fa-arrow-right text-xs"></i></button>
+                    <button id="btn-back" onclick="goBack()" class="p-1 hover:bg-cyber-800 rounded transition-colors opacity-40" title="Back"><i class="fa-solid fa-arrow-left text-xs"></i></button>
+                    <button id="btn-forward" onclick="goForward()" class="p-1 hover:bg-cyber-800 rounded transition-colors opacity-40" title="Forward"><i class="fa-solid fa-arrow-right text-xs"></i></button>
                     <button onclick="reloadBrowser()" class="p-1 hover:bg-cyber-800 hover:text-white rounded transition-colors" title="Reload Page"><i class="fa-solid fa-rotate-right text-xs"></i></button>
                 </div>
 
                 <!-- URL Address Bar (Clean Lock Icon without LFI VULN badge) -->
                 <div class="flex-1 bg-cyber-950 border border-cyber-700/80 rounded-lg flex items-center px-3 py-1.5 text-xs focus-within:border-emerald-500 transition-all shadow-inner">
-                    <i class="fa-solid fa-lock text-emerald-400 mr-2.5 text-[11px]" title="Connection Secure (HTTPS)"></i>
+                    <i class="fa-solid fa-lock-open text-amber-400 mr-2.5 text-[11px]" title="Not secure (HTTP)"></i>
                     <input type="text" id="browser-url" class="bg-transparent border-none outline-none text-emerald-300 w-full font-mono text-xs" value="http://arenawebsec.lab/index.php?page=home.php" spellcheck="false">
                     <button onclick="copyBrowserUrl()" class="text-slate-500 hover:text-slate-200 ml-2" title="Copy URL">
                         <i class="fa-solid fa-copy text-xs"></i>
@@ -372,21 +381,21 @@
                                     <span class="text-emerald-400 font-bold">/etc/passwd</span>
                                     <p class="text-[10px] text-slate-400 font-sans">User accounts list</p>
                                 </div>
-                                <button onclick="injectPayload('../../etc/passwd'); closeCheatSheet();" class="px-2 py-1 bg-emerald-600/20 text-emerald-400 hover:bg-emerald-600 hover:text-white rounded text-[11px] transition-colors">Test</button>
+                                <button onclick="injectFor('linux', '../../../etc/passwd'); closeCheatSheet();" class="px-2 py-1 bg-emerald-600/20 text-emerald-400 hover:bg-emerald-600 hover:text-white rounded text-[11px] transition-colors">Test</button>
                             </li>
                             <li class="flex items-center justify-between bg-cyber-900 p-2 rounded border border-cyber-800">
                                 <div>
                                     <span class="text-cyan-400 font-bold">proc/self/environ</span>
                                     <p class="text-[10px] text-slate-400 font-sans">Process environment & DB keys</p>
                                 </div>
-                                <button onclick="injectPayload('../../proc/self/environ'); closeCheatSheet();" class="px-2 py-1 bg-cyan-600/20 text-cyan-400 hover:bg-cyan-600 hover:text-white rounded text-[11px] transition-colors">Test</button>
+                                <button onclick="injectFor('linux', '../../../proc/self/environ'); closeCheatSheet();" class="px-2 py-1 bg-cyan-600/20 text-cyan-400 hover:bg-cyan-600 hover:text-white rounded text-[11px] transition-colors">Test</button>
                             </li>
                             <li class="flex items-center justify-between bg-cyber-900 p-2 rounded border border-cyber-800">
                                 <div>
                                     <span class="text-amber-400 font-bold">var/log/apache2/access.log</span>
                                     <p class="text-[10px] text-slate-400 font-sans">Web server logs (Log Poisoning target)</p>
                                 </div>
-                                <button onclick="injectPayload('../../../var/log/apache2/access.log'); closeCheatSheet();" class="px-2 py-1 bg-amber-600/20 text-amber-400 hover:bg-amber-600 hover:text-white rounded text-[11px] transition-colors">Test</button>
+                                <button onclick="injectFor('linux', '../../../var/log/apache2/access.log'); closeCheatSheet();" class="px-2 py-1 bg-amber-600/20 text-amber-400 hover:bg-amber-600 hover:text-white rounded text-[11px] transition-colors">Test</button>
                             </li>
                         </ul>
                     </div>
@@ -402,21 +411,21 @@
                                     <span class="text-cyan-400 font-bold">Windows\win.ini</span>
                                     <p class="text-[10px] text-slate-400 font-sans">System configuration file</p>
                                 </div>
-                                <button onclick="switchOS('windows'); injectPayload('..\\..\\..\\..\\Windows\\win.ini'); closeCheatSheet();" class="px-2 py-1 bg-cyan-600/20 text-cyan-400 hover:bg-cyan-600 hover:text-white rounded text-[11px] transition-colors">Test</button>
+                                <button onclick="injectFor('windows', '..\\..\\..\\..\\Windows\\win.ini'); closeCheatSheet();" class="px-2 py-1 bg-cyan-600/20 text-cyan-400 hover:bg-cyan-600 hover:text-white rounded text-[11px] transition-colors">Test</button>
                             </li>
                             <li class="flex items-center justify-between bg-cyber-900 p-2 rounded border border-cyber-800">
                                 <div>
                                     <span class="text-purple-400 font-bold">Users\Administrator\Desktop\passwords.txt</span>
                                     <p class="text-[10px] text-slate-400 font-sans">Admin credentials</p>
                                 </div>
-                                <button onclick="switchOS('windows'); injectPayload('..\\..\\..\\..\\Users\\Administrator\\Desktop\\passwords.txt'); closeCheatSheet();" class="px-2 py-1 bg-purple-600/20 text-purple-400 hover:bg-purple-600 hover:text-white rounded text-[11px] transition-colors">Test</button>
+                                <button onclick="injectFor('windows', '..\\..\\..\\..\\Users\\Administrator\\Desktop\\passwords.txt'); closeCheatSheet();" class="px-2 py-1 bg-purple-600/20 text-purple-400 hover:bg-purple-600 hover:text-white rounded text-[11px] transition-colors">Test</button>
                             </li>
                             <li class="flex items-center justify-between bg-cyber-900 p-2 rounded border border-cyber-800">
                                 <div>
                                     <span class="text-emerald-400 font-bold">xampp\htdocs\web.config</span>
                                     <p class="text-[10px] text-slate-400 font-sans">IIS / Server configuration</p>
                                 </div>
-                                <button onclick="switchOS('windows'); injectPayload('web.config'); closeCheatSheet();" class="px-2 py-1 bg-emerald-600/20 text-emerald-400 hover:bg-emerald-600 hover:text-white rounded text-[11px] transition-colors">Test</button>
+                                <button onclick="injectFor('windows', 'web.config'); closeCheatSheet();" class="px-2 py-1 bg-emerald-600/20 text-emerald-400 hover:bg-emerald-600 hover:text-white rounded text-[11px] transition-colors">Test</button>
                             </li>
                         </ul>
                     </div>
@@ -432,7 +441,7 @@
                     </p>
                     <div class="bg-cyber-950 p-2.5 rounded border border-blue-500/40 text-xs font-mono text-blue-300 flex items-center justify-between">
                         <span>php://filter/convert.base64-encode/resource=config.php</span>
-                        <button onclick="injectPayload('php://filter/convert.base64-encode/resource=config.php'); closeCheatSheet();" class="px-3 py-1 bg-blue-600 text-white hover:bg-blue-500 rounded text-xs transition-colors">Try Filter</button>
+                        <button onclick="injectFor('linux', 'php://filter/convert.base64-encode/resource=config.php'); closeCheatSheet();" class="px-3 py-1 bg-blue-600 text-white hover:bg-blue-500 rounded text-xs transition-colors">Try Filter</button>
                     </div>
                 </div>
             </div>
@@ -520,7 +529,7 @@
                         },
                         "log": { 
                             type: "dir", perms: "drwxr-xr-x", children: { 
-                                "apache2": { type: "dir", perms: "drwxr-xr-x", children: { "access.log": {type:"file", perms: "-rw-r--r--", size: "4.8 KB", content: "192.168.1.10 - - [10/Aug/2026:14:00:01 +0000] \"GET /index.php?page=home.php HTTP/1.1\" 200 1234\n192.168.1.10 - - [10/Aug/2026:14:05:22 +0000] \"GET /index.php?page=../../etc/passwd HTTP/1.1\" 200 892\n192.168.1.45 - - [10/Aug/2026:14:10:00 +0000] \"GET /index.php?page=php://filter/convert.base64-encode/resource=config.php HTTP/1.1\" 200 1420"}, "error.log": {type:"file", perms: "-rw-r--r--", size: "1.2 KB"} } },
+                                "apache2": { type: "dir", perms: "drwxr-xr-x", children: { "access.log": {type:"file", perms: "-rw-r--r--", size: "4.8 KB", content: "192.168.1.10 - - [10/Aug/2026:14:00:01 +0000] \"GET /index.php?page=home.php HTTP/1.1\" 200 1234\n192.168.1.10 - - [10/Aug/2026:14:05:22 +0000] \"GET /index.php?page=../../../etc/passwd HTTP/1.1\" 200 892\n192.168.1.45 - - [10/Aug/2026:14:10:00 +0000] \"GET /index.php?page=php://filter/convert.base64-encode/resource=config.php HTTP/1.1\" 200 1420"}, "error.log": {type:"file", perms: "-rw-r--r--", size: "1.2 KB"} } },
                                 "auth.log": { type: "file", perms: "-rw-r-----", size: "2.1 KB", content: "Aug 10 12:00:01 server sshd[1234]: Failed password for invalid user admin from 192.168.1.20 port 22 ssh2\nAug 10 12:01:00 server sudo: bob : TTY=pts/0 ; PWD=/home/bob ; USER=root ; COMMAND=/usr/bin/cat /etc/shadow" },
                                 "syslog": { type: "file", perms: "-rw-r--r--", size: "8.5 KB", content: "Aug 10 08:00:01 server systemd[1]: Started Daily apt upgrade and clean activities." }
                             } 
@@ -611,6 +620,8 @@
         let treeSearchQuery = "";
         let cwCaptured = new Set();
         const totalCW = 2;
+        let navHistory = [];
+        let navIndex = -1;
 
         // UI DOM Elements
         const treeContainer = document.getElementById('file-tree');
@@ -724,6 +735,7 @@
             let mainContent = "";
             if (found && ptr.type === 'file') {
                 const content = ptr.content || "[Empty File Content]";
+                const resolvedFilename = searchPath.length > 0 ? searchPath[searchPath.length - 1] : '';
                 
                 // Class Work Task Detection
                 if (ptr.cw || content.includes('cw{')) {
@@ -737,7 +749,8 @@
 
                 // Base64 Wrapper Mode
                 if (isBase64Filter) {
-                    const b64String = btoa(content);
+                    const b64String = btoa(unescape(encodeURIComponent(content)));
+                    window.lastB64Source = content;
                     mainContent = `
                         <div class="p-6 bg-slate-900 rounded-xl text-white font-mono space-y-4 border border-blue-500/40 shadow-xl">
                             <div class="flex items-center justify-between border-b border-slate-800 pb-3">
@@ -751,7 +764,7 @@
                             </div>
                             <div class="flex justify-between items-center text-xs pt-2">
                                 <span class="text-slate-400">Base64 Encoded (${b64String.length} chars)</span>
-                                <button onclick="toggleDecodeBase64('${escapeHtml(btoa(escapeHtml(content)))}')" class="px-3 py-1 bg-blue-600 hover:bg-blue-500 text-white rounded font-sans font-semibold transition-colors">
+                                <button onclick="toggleDecodeBase64()" class="px-3 py-1 bg-blue-600 hover:bg-blue-500 text-white rounded font-sans font-semibold transition-colors">
                                     Decode Base64 Source
                                 </button>
                             </div>
@@ -760,7 +773,7 @@
                     `;
                 }
                 // Infinite Loop Warning
-                else if (content.includes('VULNERABLE CODE') || (content.includes('include($page)') && content.includes('$_GET'))) {
+                else if (content.includes('VULNERABLE CODE') || (content.includes('$_GET') && /include\s*\(\s*\$\w+\s*\)/.test(content))) {
                     mainContent = `
                         <div class="p-6 border-l-4 border-rose-500 bg-rose-50 rounded-r-xl shadow-md space-y-2">
                             <h2 class="text-rose-800 font-bold text-lg flex items-center gap-2">
@@ -769,9 +782,38 @@
                             <p class="text-rose-700 text-sm">Cannot include index.php within itself recursively. The server aborted the request to prevent memory exhaustion.</p>
                         </div>
                     `;
-                } 
-                // Render Normal PHP Web Content
-                else if (content.trim().startsWith('<') || content.includes('<h1>') || content.includes('<body>') || content.includes('space-y')) {
+                }
+                // PHP Script Executed on Server (no HTML output)
+                else if (content.trim().startsWith('<?php')) {
+                    window.lastPhpHintTarget = paramValue;
+                    mainContent = `
+                        <div class="p-6 bg-slate-900 rounded-xl text-slate-200 border border-blue-500/40 shadow-xl space-y-4">
+                            <div class="flex items-center gap-3 border-b border-slate-800 pb-3">
+                                <div class="w-9 h-9 rounded-lg bg-blue-500/20 text-blue-400 flex items-center justify-center border border-blue-500/30">
+                                    <i class="fa-solid fa-server"></i>
+                                </div>
+                                <div>
+                                    <h2 class="text-base font-bold text-white m-0">PHP Executed on Server (Empty Output)</h2>
+                                    <span class="text-xs font-mono text-slate-400">Included file: ${escapeHtml(paramValue)}</span>
+                                </div>
+                            </div>
+                            <p class="text-xs text-slate-300 leading-relaxed m-0">
+                                PHP's <code class="text-pink-400 font-mono bg-slate-800 px-1.5 py-0.5 rounded">include()</code> executes PHP scripts on the server instead of displaying their raw source code. Because <code class="text-emerald-400 font-mono">${escapeHtml(resolvedFilename)}</code> only defines variables or config without echoing HTML, the HTTP response body is empty.
+                            </p>
+                            <div class="p-3 bg-blue-950/50 border border-blue-500/30 rounded-lg flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                                <span class="text-xs text-blue-200">
+                                    <i class="fa-solid fa-lightbulb text-amber-400 mr-1.5"></i>
+                                    Use <code class="font-mono text-blue-300">php://filter</code> to encode the source before PHP runs it.
+                                </span>
+                                <button onclick="injectPayload('php://filter/convert.base64-encode/resource=' + window.lastPhpHintTarget)" class="px-3 py-1.5 bg-blue-600 hover:bg-blue-500 text-white rounded-lg text-xs font-semibold transition-colors shrink-0">
+                                    Read Source via php://filter
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                }
+                // Render Normal PHP/HTML Web Content
+                else if (/\.(php|htm|html)$/i.test(resolvedFilename) && content.trim().startsWith('<')) {
                     mainContent = content;
                 }
                 // Render Dumped File (Line-numbered Code Viewer)
@@ -789,6 +831,7 @@
                         riskBadge = `<span class="px-2 py-0.5 rounded bg-amber-500/20 text-amber-400 border border-amber-500/30 text-[10px] uppercase font-bold">HIGH EXPOSURE</span>`;
                     }
 
+                    window.lastDumpContent = content;
                     mainContent = `
                         <div class="code-dump-container">
                             <div class="px-4 py-2.5 bg-cyber-900 border-b border-cyber-700 flex items-center justify-between font-mono text-xs">
@@ -799,7 +842,7 @@
                                 </div>
                                 <div class="flex items-center gap-3 text-slate-400 text-[11px]">
                                     <span>${lines.length} Lines</span>
-                                    <button onclick="copyToClipboard('${escapeHtml(content.replace(/'/g, "\\'"))}')" class="px-2 py-1 bg-cyber-800 hover:bg-cyber-700 text-slate-200 rounded border border-cyber-700 transition-colors flex items-center gap-1">
+                                    <button onclick="copyToClipboard(window.lastDumpContent)" class="px-2 py-1 bg-cyber-800 hover:bg-cyber-700 text-slate-200 rounded border border-cyber-700 transition-colors flex items-center gap-1">
                                         <i class="fa-solid fa-copy"></i> Copy Content
                                     </button>
                                 </div>
@@ -811,13 +854,14 @@
             } else {
                 // PHP Inclusion Warning Block
                 const pathStr = activeOS === 'linux' ? '/var/www/html/index.php' : 'C:\\xampp\\htdocs\\index.php';
+                const includePath = activeOS === 'windows' ? '.;C:\\xampp\\php\\PEAR' : '.:/usr/share/php';
                 mainContent = `
                     <div class="p-4 bg-amber-50 text-amber-900 font-mono text-xs border-l-4 border-amber-500 rounded-r-lg shadow-sm space-y-1">
                         <div class="font-bold flex items-center gap-1.5 text-amber-800">
                             <i class="fa-solid fa-triangle-exclamation"></i> PHP Warning: include(${escapeHtml(paramValue)})
                         </div>
                         <div>failed to open stream: No such file or directory in <b>${pathStr}</b> on line <b>4</b></div>
-                        <div class="text-amber-700/80"><b>Warning</b>: include(): Failed opening '${escapeHtml(paramValue)}' for inclusion (include_path='.:/usr/share/php') in <b>${pathStr}</b> on line <b>4</b></div>
+                        <div class="text-amber-700/80"><b>Warning</b>: include(): Failed opening '${escapeHtml(paramValue)}' for inclusion (include_path='${includePath}') in <b>${pathStr}</b> on line <b>4</b></div>
                     </div>
                 `;
             }
@@ -877,6 +921,13 @@
             showToast(`Injected payload: ${payloadStr}`, 'info');
         }
 
+        function injectFor(os, payloadStr) {
+            if (activeOS !== os) {
+                switchOS(os, true);
+            }
+            injectPayload(payloadStr);
+        }
+
         function toggleQuickVectors() {
             const bar = document.getElementById('quick-vectors-bar');
             if (bar) {
@@ -884,7 +935,39 @@
             }
         }
 
-        function reloadBrowser() {
+        function updateNavButtons() {
+            const btnBack = document.getElementById('btn-back');
+            const btnForward = document.getElementById('btn-forward');
+            if (btnBack) btnBack.classList.toggle('opacity-40', navIndex <= 0);
+            if (btnForward) btnForward.classList.toggle('opacity-40', navIndex < 0 || navIndex >= navHistory.length - 1);
+        }
+
+        function goBack() {
+            if (navIndex > 0) {
+                navIndex--;
+                browserUrlInput.value = navHistory[navIndex];
+                updateNavButtons();
+                reloadBrowser(true);
+            }
+        }
+
+        function goForward() {
+            if (navIndex < navHistory.length - 1) {
+                navIndex++;
+                browserUrlInput.value = navHistory[navIndex];
+                updateNavButtons();
+                reloadBrowser(true);
+            }
+        }
+
+        function reloadBrowser(fromHistory = false) {
+            const currentUrl = browserUrlInput.value.trim();
+            if (!fromHistory && currentUrl && currentUrl !== navHistory[navIndex]) {
+                navHistory = navHistory.slice(0, navIndex + 1);
+                navHistory.push(currentUrl);
+                navIndex = navHistory.length - 1;
+            }
+            updateNavButtons();
             browserContent.innerHTML = `
                 <div class="flex flex-col items-center justify-center h-full text-slate-400 bg-white">
                     <i class="fa-solid fa-circle-notch fa-spin text-4xl mb-3 ${activeOS === 'windows' ? 'text-cyan-500' : 'text-emerald-500'}"></i>
@@ -894,11 +977,11 @@
             setTimeout(simulateLFI, 250);
         }
 
-        function toggleDecodeBase64(b64Content) {
+        function toggleDecodeBase64() {
             const container = document.getElementById('b64-decoded-view');
             if (container) {
                 if (container.classList.contains('hidden')) {
-                    container.innerText = atob(b64Content);
+                    container.textContent = window.lastB64Source || '';
                     container.classList.remove('hidden');
                 } else {
                     container.classList.add('hidden');
@@ -926,26 +1009,31 @@
         // --- 5. OS Switcher & Initialization ---
 
         function init() {
-            activeOS = 'linux'; 
-            currentFS = linuxFS; 
-            currentWebRoot = webRootLinux; 
-            expandedDirs.add('root');
-            updatePrompt(); 
-            reloadBrowser(); 
+            navHistory = [];
+            navIndex = -1;
+            switchOS('linux', true);
             cmdInput.focus();
         }
 
         function hardReset() { 
             cwCaptured.clear();
             document.getElementById('cw-count').innerText = `0/${totalCW}`;
-            init();
+            const searchInput = document.getElementById('tree-search');
+            if (searchInput) searchInput.value = '';
+            treeSearchQuery = '';
+            clearTerminal();
+            navHistory = [];
+            navIndex = -1;
+            switchOS('linux', true);
             showToast("Environment Reset to Default State", "warning");
         }
 
-        function switchOS(os) {
+        function switchOS(os, silent = false) {
             activeOS = os; 
             currentPath = []; 
             expandedDirs.clear();
+            navHistory = [];
+            navIndex = -1;
             const btnLinux = document.getElementById('btn-linux');
             const btnWindows = document.getElementById('btn-windows');
             const statusText = document.getElementById('os-status-text');
@@ -957,7 +1045,7 @@
                 expandedDirs.add('root');
                 promptUser.innerText = 'root@box:';
                 browserUrlInput.value = "http://arenawebsec.lab/index.php?page=home.php";
-                document.getElementById('server-signature').innerText = "Apache/2.4.41 (Ubuntu 22.04 LTS)";
+                document.getElementById('server-signature').innerText = "Apache/2.4.41 (Ubuntu 22.04) PHP/7.4.3";
                 statusText.innerText = "Ubuntu 22.04 LTS (EXT4)";
                 rootLabel.innerText = "/";
 
@@ -978,7 +1066,9 @@
             }
             reloadBrowser(); 
             updatePrompt();
-            showToast(`Switched OS to ${os.toUpperCase()}`, 'info');
+            if (!silent) {
+                showToast(`Switched OS to ${os.toUpperCase()}`, 'info');
+            }
         }
 
         // --- 6. File System Tree Explorer ---
@@ -1107,8 +1197,16 @@
                 if (part === '..') { if (tempPath.length > 0) tempPath.pop(); } 
                 else {
                     let ptr = currentFS;
-                    for(let p of tempPath) ptr = ptr.children[p];
-                    if (ptr && ptr.type === 'dir' && ptr.children && ptr.children[part]) { tempPath.push(part); } else { return null; }
+                    for (let p of tempPath) ptr = ptr.children[p];
+                    if (ptr && ptr.type === 'dir' && ptr.children) {
+                        let targetKey = part;
+                        if (activeOS === 'windows') {
+                            const match = Object.keys(ptr.children).find(k => k.toLowerCase() === part.toLowerCase());
+                            if (match) targetKey = match;
+                        }
+                        if (ptr.children[targetKey]) { tempPath.push(targetKey); }
+                        else { return null; }
+                    } else { return null; }
                 }
             }
             return tempPath;
@@ -1210,8 +1308,9 @@
             }
 
             if (cmd === 'cd') {
-                if (!args[1]) return;
-                const newPath = resolvePath(args[1]);
+                const cdArg = args.slice(1).join(' ').replace(/^["']|["']$/g, '');
+                if (!cdArg) return;
+                const newPath = resolvePath(cdArg);
                 if (newPath) {
                     currentPath = newPath;
                     let key = activeOS === 'linux' ? 'root' : 'C:';
@@ -1222,17 +1321,27 @@
             }
 
             if (cmd === 'cat' || cmd === 'type') {
-                if (!args[1]) { printLine("Usage: cat <file_name>", "text-amber-400"); return; }
-                let targetPath = resolvePath(args[1]);
+                const catArg = args.slice(1).join(' ').replace(/^["']|["']$/g, '');
+                if (!catArg) { printLine("Usage: cat <file_name>", "text-amber-400"); return; }
+                let targetPath = resolvePath(catArg);
                 if (!targetPath) {
                     let dir = getCurrentDirObj();
-                    if(dir.children && dir.children[args[1]] && dir.children[args[1]].type === 'file') {
-                        printLine(escapeHtml(dir.children[args[1]].content || "[Empty]"), "text-slate-200"); return;
+                    if (dir && dir.children) {
+                        let matchKey = dir.children[catArg] ? catArg : (activeOS === 'windows' ? Object.keys(dir.children).find(k => k.toLowerCase() === catArg.toLowerCase()) : null);
+                        if (matchKey && dir.children[matchKey].type === 'file') {
+                            printLine(escapeHtml(dir.children[matchKey].content || "[Empty]"), "text-slate-200"); return;
+                        }
                     }
                     printLine("Error: File not found", "text-rose-400"); return;
                 }
-                let ptr = currentFS; for(let p of targetPath) ptr = ptr.children[p];
-                if (ptr.type === 'file') { printLine(escapeHtml(ptr.content || "[Empty]"), "text-slate-200"); } else { printLine("Error: Target is a directory", "text-rose-400"); }
+                let ptr = currentFS;
+                for (let p of targetPath) {
+                    if (!ptr || !ptr.children) { ptr = null; break; }
+                    ptr = ptr.children[p];
+                }
+                if (ptr && ptr.type === 'file') { printLine(escapeHtml(ptr.content || "[Empty]"), "text-slate-200"); }
+                else if (ptr && ptr.type === 'dir') { printLine("Error: Target is a directory", "text-rose-400"); }
+                else { printLine("Error: File not found", "text-rose-400"); }
                 return;
             }
             printLine(`Command not found: ${escapeHtml(cmd)}. Type 'help' for commands.`, "text-rose-400");

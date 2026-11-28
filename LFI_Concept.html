@@ -1,0 +1,760 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>3D LFI (Local File Inclusion) Simulator</title>
+    
+    <!-- Tailwind CSS for UI Overlay -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- GSAP for Animations -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    
+    <!-- Three.js for 3D Environment -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <!-- OrbitControls for mouse interaction -->
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+
+    <style>
+        body { margin: 0; overflow: hidden; background-color: #0f172a; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        #canvas-container { width: 100vw; height: 100vh; position: absolute; top: 0; left: 0; z-index: 1; }
+        
+        /* UI Overlay */
+        #ui-layer {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            z-index: 10;
+            pointer-events: none;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .glass-panel {
+            background: rgba(15, 23, 42, 0.8);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            pointer-events: auto;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+
+        /* URL Bar Typing Effect */
+        .url-bar {
+            font-family: 'Courier New', Courier, monospace;
+            background: #020617;
+            color: #10b981;
+            padding: 12px 20px;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            border: 1px solid #334155;
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.5);
+            white-space: nowrap;
+            overflow: hidden;
+            letter-spacing: 1px;
+        }
+
+        /* Data Modal */
+        #data-modal {
+            position: absolute;
+            top: 50%; left: 50%;
+            transform: translate(-50%, -50%) scale(0.8);
+            opacity: 0;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            pointer-events: none;
+            z-index: 50;
+        }
+        #data-modal.active {
+            transform: translate(-50%, -50%) scale(1);
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        /* Loading Screen */
+        #loader {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: #0f172a; z-index: 100;
+            display: flex; justify-content: center; align-items: center;
+            color: white; font-size: 24px; font-weight: bold;
+            transition: opacity 0.5s ease;
+        }
+
+        .instruction-badge {
+            animation: bounce 2s infinite;
+        }
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Loading Screen -->
+    <div id="loader">
+        <div class="text-center">
+            <i class="fa-solid fa-building-shield fa-spin text-emerald-500 text-6xl mb-4"></i>
+            <p class="mt-4 text-slate-300">Building Govt. Office Simulation...</p>
+        </div>
+    </div>
+
+    <!-- 3D Canvas Container -->
+    <div id="canvas-container"></div>
+
+    <!-- UI Overlay -->
+    <div id="ui-layer" class="p-6">
+        
+        <!-- Header & URL Bar -->
+        <div class="flex flex-col md:flex-row justify-between items-start gap-4">
+            <div class="glass-panel p-5 rounded-xl max-w-md">
+                <h1 class="text-2xl font-bold text-white mb-2 flex items-center gap-3">
+                    <i class="fa-solid fa-building-columns text-emerald-400"></i> Govt. LFI Simulator
+                </h1>
+                <p class="text-slate-300 text-sm leading-relaxed">
+                    <strong class="text-white">LFI (Local File Inclusion):</strong> System er wall e gap ache (improper input validation). Normal manush dorja diye ashe, kintu Hacker <code class="bg-red-500/20 text-red-400 px-1 rounded">../</code> babohar kore wall topke churi kore. 
+                    <br><span class="text-emerald-400 text-xs"><i class="fa-solid fa-mouse"></i> Mouse diye drag kore 360° ghuriye dekhun!</span>
+                </p>
+                <a href="index.html" class="mt-3 inline-flex items-center gap-2 px-3.5 py-1.5 rounded-lg bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-300 border border-emerald-500/40 text-xs font-semibold transition-all">
+                    Lab e try korun &rarr;
+                </a>
+            </div>
+
+            <div class="glass-panel p-3 rounded-xl flex-grow max-w-2xl w-full">
+                <div class="flex items-center gap-2 px-2 pb-2 border-b border-slate-700 mb-2">
+                    <div class="w-3 h-3 rounded-full bg-red-500"></div>
+                    <div class="w-3 h-3 rounded-full bg-yellow-500"></div>
+                    <div class="w-3 h-3 rounded-full bg-green-500"></div>
+                    <span class="text-slate-400 text-xs ml-2 font-mono">Server Request Log</span>
+                </div>
+                <div class="url-bar" id="url-text">
+                    http://gov-portal.bd/download.php?file=
+                </div>
+            </div>
+        </div>
+
+        <!-- Mouse Drag Hint -->
+        <div class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 pointer-events-none instruction-badge" id="drag-hint">
+            <div class="bg-slate-900/80 text-white px-5 py-3 rounded-full border border-slate-600 backdrop-blur-md flex items-center gap-3 shadow-2xl">
+                <i class="fa-solid fa-arrows-up-down-left-right text-emerald-400"></i> Mouse click kore ghuriye dekhun
+            </div>
+        </div>
+
+        <!-- Controls -->
+        <div class="glass-panel p-4 rounded-xl flex flex-wrap gap-4 mt-auto w-fit">
+            <button onclick="triggerNormalFlow()" id="btn-normal" class="bg-emerald-600 hover:bg-emerald-500 text-white px-6 py-3 rounded-lg font-bold transition-all flex items-center gap-2 shadow-lg hover:shadow-emerald-500/40">
+                <i class="fa-solid fa-user-check"></i> Normal Request
+            </button>
+            <button onclick="triggerLFIAttack()" id="btn-attack" class="bg-red-600 hover:bg-red-500 text-white px-6 py-3 rounded-lg font-bold transition-all flex items-center gap-2 shadow-lg hover:shadow-red-500/40">
+                <i class="fa-solid fa-user-secret"></i> LFI Attack (../)
+            </button>
+            <button onclick="resetScene()" id="btn-reset" class="bg-slate-600 hover:bg-slate-500 text-white px-6 py-3 rounded-lg font-bold transition-all flex items-center gap-2">
+                <i class="fa-solid fa-rotate-right"></i> Reset Server
+            </button>
+        </div>
+    </div>
+
+    <!-- Stolen Data Modal -->
+    <div id="data-modal" class="glass-panel p-6 rounded-2xl shadow-2xl border-2 border-red-500 w-full max-w-lg">
+        <div class="flex justify-between items-center mb-4 border-b border-red-500/30 pb-3">
+            <h2 class="text-2xl font-bold text-red-500 flex items-center gap-2">
+                <i class="fa-solid fa-skull-crossbones"></i> CRITICAL BREACH!
+            </h2>
+            <button onclick="closeModal()" class="text-slate-400 hover:text-white transition-colors"><i class="fa-solid fa-xmark text-2xl"></i></button>
+        </div>
+        <p class="text-slate-300 text-sm mb-3">Hacker purbo directory te chole giye (Directory Traversal) server er mul system file access kore feleche!</p>
+        <div class="bg-black p-4 rounded-lg border border-slate-700 font-monospace text-sm text-green-400 overflow-x-auto shadow-inner">
+            <pre id="stolen-content">
+<span class="text-red-400"># /etc/passwd file extracted via LFI</span>
+root:x:0:0:root:/root:/bin/bash
+daemon:x:1:1:daemon:/usr/sbin:/usr/sbin/nologin
+sys:x:3:3:sys:/dev:/usr/sbin/nologin
+admin:x:1000:1000:Gov Admin:/home/admin:/bin/bash
+<span class="text-yellow-400"># Bonus: config file o leak hoyeche!</span>
+DB_HOST=127.0.0.1
+DB_USER=gov_admin
+DB_PASS=Govt@Secure!2026</pre>
+        </div>
+    </div>
+
+    <script>
+        // --- THREE.JS SETUP & VARIABLES ---
+        let scene, camera, renderer, controls;
+        let npcs = []; 
+        let attackActive = false;
+        let hacker, stairsGroup;
+        let alarmLight, normalRoomLight, secretRoomLight;
+        let bgTrafficInterval;
+        let isSimulating = false;
+        let attackTl = null;
+        let typingInterval = null;
+        let normalFlowTimeout = null;
+        let modalTimeout = null;
+
+        const baseUrl = "http://gov-portal.bd/download.php?file=";
+
+        // Scene Coordinates
+        const ROOM_WIDTH = 24;
+        const ROOM_DEPTH = 16;
+        const WALL_HEIGHT = 8;
+        const DIVIDER_HEIGHT = 5; // Gap of 3 units at the top
+        const DOOR_POS_X = -8;
+        const DOOR_POS_Z = 8; // Front wall
+        const DESK_POS = { x: -6, z: 0 };
+        const SERVER_POS = { x: 6, z: -4 };
+
+        function init3D() {
+            scene = new THREE.Scene();
+            scene.background = new THREE.Color(0x020617); 
+            scene.fog = new THREE.FogExp2(0x020617, 0.015);
+
+            // Camera setup for Isometric/Diorama view
+            const aspect = window.innerWidth / window.innerHeight;
+            camera = new THREE.PerspectiveCamera(45, aspect, 0.1, 1000);
+            camera.position.set(0, 20, 35);
+
+            renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.shadowMap.enabled = true;
+            renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+            renderer.outputEncoding = THREE.sRGBEncoding;
+            renderer.toneMapping = THREE.ACESFilmicToneMapping;
+            document.getElementById('canvas-container').appendChild(renderer.domElement);
+
+            controls = new THREE.OrbitControls(camera, renderer.domElement);
+            controls.enableDamping = true;
+            controls.dampingFactor = 0.05;
+            
+            // Allow 360-degree rotation & zoom while keeping pan disabled
+            controls.enableRotate = true;
+            controls.enablePan = false;
+            controls.enableZoom = true;
+            controls.minDistance = 20;
+            controls.maxDistance = 60;
+            controls.minPolarAngle = 0.2;
+            controls.maxPolarAngle = Math.PI / 2.2;
+            
+            controls.target.set(0, 2, 0);
+
+            setupLighting();
+            buildGovOffice();
+            
+            // Start traffic after a short delay
+            setTimeout(() => {
+                startBackgroundTraffic();
+            }, 2000);
+
+            // Hide loader
+            setTimeout(() => {
+                document.getElementById('loader').style.opacity = '0';
+                setTimeout(() => document.getElementById('loader').style.display = 'none', 500);
+                gsap.to('#drag-hint', { opacity: 0, delay: 5, duration: 1 }); 
+            }, 1500);
+
+            animate();
+        }
+
+        function setupLighting() {
+            const ambientLight = new THREE.AmbientLight(0xffffff, 0.4);
+            scene.add(ambientLight);
+
+            // Public Room Ceiling Light
+            normalRoomLight = new THREE.PointLight(0xffffff, 0.8, 30);
+            normalRoomLight.position.set(-ROOM_WIDTH/4, WALL_HEIGHT - 1, 0);
+            normalRoomLight.castShadow = true;
+            normalRoomLight.shadow.bias = -0.001;
+            scene.add(normalRoomLight);
+
+            // Secret Room Light (Slightly blue/dimmer)
+            secretRoomLight = new THREE.PointLight(0xa5b4fc, 0.6, 30);
+            secretRoomLight.position.set(ROOM_WIDTH/4, WALL_HEIGHT - 1, 0);
+            secretRoomLight.castShadow = true;
+            scene.add(secretRoomLight);
+
+            // Alarm Light (Red, initially off)
+            alarmLight = new THREE.PointLight(0xff0000, 0, 40);
+            alarmLight.position.set(ROOM_WIDTH/4, WALL_HEIGHT - 2, 0);
+            scene.add(alarmLight);
+        }
+
+        function buildGovOffice() {
+            // 1. Floor
+            const floorGeo = new THREE.PlaneGeometry(ROOM_WIDTH, ROOM_DEPTH);
+            // Public side floor (Tiles/Wood)
+            const floorMatPublic = new THREE.MeshStandardMaterial({ color: 0x854d0e, roughness: 0.8 }); // Brownish
+            const floorPublic = new THREE.Mesh(new THREE.PlaneGeometry(ROOM_WIDTH/2, ROOM_DEPTH), floorMatPublic);
+            floorPublic.rotation.x = -Math.PI / 2;
+            floorPublic.position.set(-ROOM_WIDTH/4, 0, 0);
+            floorPublic.receiveShadow = true;
+            scene.add(floorPublic);
+
+            // Secret side floor (Dark tech)
+            const floorMatSecret = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.4, metalness: 0.5 });
+            const floorSecret = new THREE.Mesh(new THREE.PlaneGeometry(ROOM_WIDTH/2, ROOM_DEPTH), floorMatSecret);
+            floorSecret.rotation.x = -Math.PI / 2;
+            floorSecret.position.set(ROOM_WIDTH/4, 0, 0);
+            floorSecret.receiveShadow = true;
+            scene.add(floorSecret);
+
+            // Add some grid to secret floor
+            const grid = new THREE.GridHelper(ROOM_WIDTH/2, 10, 0x475569, 0x334155);
+            grid.position.set(ROOM_WIDTH/4, 0.01, 0);
+            scene.add(grid);
+
+            // 2. Walls (Creating a box but open at the front for camera)
+            const wallMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.9 }); // Light gray walls
+            const darkWallMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.9 }); // Darker for secret room
+            
+            const wallThickness = 0.5;
+
+            // Back Wall
+            createWall(ROOM_WIDTH, WALL_HEIGHT, wallThickness, 0, WALL_HEIGHT/2, -ROOM_DEPTH/2, wallMat);
+            
+            // Left Wall
+            createWall(wallThickness, WALL_HEIGHT, ROOM_DEPTH, -ROOM_WIDTH/2, WALL_HEIGHT/2, 0, wallMat);
+
+            // Right Wall
+            createWall(wallThickness, WALL_HEIGHT, ROOM_DEPTH, ROOM_WIDTH/2, WALL_HEIGHT/2, 0, darkWallMat);
+
+            // Front Wall (GLASS WALL)
+            const glassMat = new THREE.MeshPhysicalMaterial({ 
+                color: 0xffffff, 
+                transmission: 0.8, // opacity for glass
+                opacity: 1,
+                transparent: true,
+                roughness: 0.1,
+                ior: 1.5,
+                thickness: 0.5
+            });
+            // Public Front Left
+            createWall(ROOM_WIDTH/4 - 2, WALL_HEIGHT, wallThickness, -ROOM_WIDTH*0.375 - 1, WALL_HEIGHT/2, ROOM_DEPTH/2, glassMat);
+            // Public Front Right (After Door)
+            createWall(ROOM_WIDTH/4 - 2, WALL_HEIGHT, wallThickness, -ROOM_WIDTH*0.125 + 1, WALL_HEIGHT/2, ROOM_DEPTH/2, glassMat);
+            // Secret Front
+            createWall(ROOM_WIDTH/2, WALL_HEIGHT, wallThickness, ROOM_WIDTH/4, WALL_HEIGHT/2, ROOM_DEPTH/2, glassMat);
+
+            // 3. The Divider Wall (THE VULNERABILITY!)
+            // It has a gap at the top. Height is DIVIDER_HEIGHT, not WALL_HEIGHT.
+            const dividerGeo = new THREE.BoxGeometry(wallThickness * 2, DIVIDER_HEIGHT, ROOM_DEPTH);
+            const dividerMat = new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.7 });
+            const divider = new THREE.Mesh(dividerGeo, dividerMat);
+            divider.position.set(0, DIVIDER_HEIGHT/2, 0);
+            divider.castShadow = true;
+            divider.receiveShadow = true;
+            scene.add(divider);
+
+            // Fake Locked Door on Divider
+            const doorGeo = new THREE.BoxGeometry(wallThickness * 2.2, 4, 2);
+            const doorMat = new THREE.MeshStandardMaterial({ color: 0x450a0a }); // Dark red locked door
+            const lockedDoor = new THREE.Mesh(doorGeo, doorMat);
+            lockedDoor.position.set(0, 2, 2);
+            scene.add(lockedDoor);
+
+            // Labels
+            scene.add(createTextSprite("Public Reception", "#10b981", -ROOM_WIDTH/4, WALL_HEIGHT + 1, 0, 2));
+            scene.add(createTextSprite("Confidential Server Room\n(Restricted Area)", "#ef4444", ROOM_WIDTH/4, WALL_HEIGHT + 1, 0, 2));
+
+            // --- Props: Public Room ---
+            // Reception Desk
+            const deskGeo = new THREE.BoxGeometry(4, 1.5, 2);
+            const deskMat = new THREE.MeshStandardMaterial({ color: 0x78350f }); // Wooden
+            const desk = new THREE.Mesh(deskGeo, deskMat);
+            desk.position.set(DESK_POS.x, 0.75, DESK_POS.z);
+            desk.castShadow = true;
+            desk.receiveShadow = true;
+            scene.add(desk);
+
+            // Computer on desk
+            const compGeo = new THREE.BoxGeometry(0.8, 0.6, 0.1);
+            const compMat = new THREE.MeshStandardMaterial({ color: 0x000000 });
+            const comp = new THREE.Mesh(compGeo, compMat);
+            comp.position.set(DESK_POS.x, 1.8, DESK_POS.z - 0.5);
+            scene.add(comp);
+
+            // Receptionist (Static NPC)
+            const receptionist = createPerson(0x2563eb); // Blue shirt
+            receptionist.position.set(DESK_POS.x, 0, DESK_POS.z - 1.5);
+            scene.add(receptionist);
+
+            // --- Props: Secret Room ---
+            // Server Racks
+            const serverMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, metalness: 0.8, roughness: 0.2 });
+            for(let i=0; i<3; i++) {
+                const rack = new THREE.Mesh(new THREE.BoxGeometry(2, 6, 2), serverMat);
+                rack.position.set(SERVER_POS.x + (i*2.5) - 2.5, 3, SERVER_POS.z);
+                rack.castShadow = true;
+                scene.add(rack);
+                
+                // Blinking Server Lights
+                const led = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.1, 2.1), new THREE.MeshBasicMaterial({color: 0x10b981}));
+                led.position.set(SERVER_POS.x + (i*2.5) - 2.5, 4.5, SERVER_POS.z);
+                scene.add(led);
+            }
+
+            // The Secret File (Target)
+            const targetPedestal = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.6, 1, 16), new THREE.MeshStandardMaterial({color: 0x334155}));
+            targetPedestal.position.set(ROOM_WIDTH/4, 0.5, 4);
+            targetPedestal.castShadow = true;
+            scene.add(targetPedestal);
+
+            const fileBox = new THREE.Mesh(new THREE.BoxGeometry(0.8, 0.2, 0.6), new THREE.MeshStandardMaterial({color: 0xfacc15, emissive: 0xb45309}));
+            fileBox.position.set(ROOM_WIDTH/4, 1.1, 4);
+            fileBox.castShadow = true;
+            scene.add(fileBox);
+
+            // Floating text above file
+            scene.add(createTextSprite("/etc/passwd", "#facc15", ROOM_WIDTH/4, 2, 4, 0.5));
+
+            // Stairs Group for Attack
+            stairsGroup = new THREE.Group();
+            scene.add(stairsGroup);
+        }
+
+        function createWall(w, h, d, x, y, z, mat) {
+            const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+            mesh.position.set(x, y, z);
+            mesh.castShadow = true;
+            mesh.receiveShadow = true;
+            scene.add(mesh);
+            return mesh;
+        }
+
+        function createTextSprite(text, color, x, y, z, scale = 1) {
+            const canvas = document.createElement('canvas');
+            canvas.width = 512;
+            canvas.height = 256;
+            const ctx = canvas.getContext('2d');
+            ctx.fillStyle = color;
+            ctx.font = "Bold 44px Arial";
+            ctx.textAlign = "center";
+            const lines = text.split('\n');
+            lines.forEach((line, i) => {
+                ctx.fillText(line, 256, 80 + (i*40));
+            });
+
+            const texture = new THREE.CanvasTexture(canvas);
+            const material = new THREE.SpriteMaterial({ map: texture, transparent: true });
+            const sprite = new THREE.Sprite(material);
+            sprite.position.set(x, y, z);
+            sprite.scale.set(4 * scale, 2 * scale, 1);
+            return sprite;
+        }
+
+        // Texture for the hack steps
+        function createTraversalTexture() {
+            const canvas = document.createElement('canvas');
+            canvas.width = 128;
+            canvas.height = 128;
+            const ctx = canvas.getContext('2d');
+            ctx.fillStyle = '#ef4444'; // Red
+            ctx.fillRect(0, 0, 128, 128);
+            ctx.strokeStyle = '#7f1d1d';
+            ctx.lineWidth = 8;
+            ctx.strokeRect(0, 0, 128, 128);
+            ctx.fillStyle = '#ffffff';
+            ctx.font = "bold 50px Courier";
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+            ctx.fillText("../", 64, 64);
+            return new THREE.CanvasTexture(canvas);
+        }
+
+        function createPerson(bodyColor, isHacker = false) {
+            const group = new THREE.Group();
+            
+            // Body
+            const body = new THREE.Mesh(new THREE.CylinderGeometry(0.4, 0.4, 1.4, 16), new THREE.MeshStandardMaterial({color: bodyColor}));
+            body.position.y = 0.7;
+            body.castShadow = true;
+            group.add(body);
+
+            // Head
+            const head = new THREE.Mesh(new THREE.SphereGeometry(0.3, 16, 16), new THREE.MeshStandardMaterial({color: 0xfcd34d}));
+            head.position.y = 1.6;
+            head.castShadow = true;
+            group.add(head);
+
+            if(isHacker) {
+                // Hacker mask & hood
+                const hood = new THREE.Mesh(new THREE.SphereGeometry(0.32, 16, 16, 0, Math.PI*2, 0, Math.PI/2), new THREE.MeshStandardMaterial({color: 0x000000}));
+                hood.position.y = 1.6;
+                group.add(hood);
+                const mask = new THREE.Mesh(new THREE.CylinderGeometry(0.31, 0.31, 0.2, 16), new THREE.MeshStandardMaterial({color: 0x000000}));
+                mask.position.y = 1.5;
+                group.add(mask);
+            }
+
+            return group;
+        }
+
+        // --- SIMULATION LOGIC ---
+
+        function startBackgroundTraffic() {
+            spawnNPC(); // Spawn first one immediately
+            bgTrafficInterval = setInterval(() => {
+                if (!attackActive && !isSimulating && npcs.length < 2) {
+                    spawnNPC();
+                }
+            }, 6000);
+        }
+
+        function spawnNPC() {
+            const user = createPerson(Math.random() > 0.5 ? 0x64748b : 0x0ea5e9); // Random casual clothes
+            user.position.set(DOOR_POS_X, 0, DOOR_POS_Z + 2); // Start outside door
+            scene.add(user);
+            npcs.push(user);
+
+            const tl = gsap.timeline({
+                onComplete: () => {
+                    scene.remove(user);
+                    npcs = npcs.filter(n => n !== user);
+                }
+            });
+
+            // Walk in to desk
+            tl.to(user.position, { z: DOOR_POS_Z, duration: 0.5, ease: "linear" });
+            tl.to(user.position, { x: DESK_POS.x, z: DESK_POS.z + 1.5, duration: 2.5, ease: "power1.inOut" });
+            // Look at receptionist
+            tl.to(user.rotation, { y: Math.PI, duration: 0.2 });
+            // Wait / Talk
+            tl.to({}, { duration: 2 + Math.random() * 2 });
+            // Turn around
+            tl.to(user.rotation, { y: 0, duration: 0.2 });
+            // Walk back out
+            tl.to(user.position, { x: DOOR_POS_X, z: DOOR_POS_Z, duration: 2.5, ease: "power1.inOut" });
+            tl.to(user.position, { z: DOOR_POS_Z + 2, duration: 0.5, ease: "linear" });
+        }
+
+        function typeURL(text, isMalicious = false) {
+            if (typingInterval) {
+                clearInterval(typingInterval);
+                typingInterval = null;
+            }
+            const el = document.getElementById('url-text');
+            el.innerHTML = `<span class="text-slate-400">http://gov-portal.bd/download.php?file=</span>`;
+            
+            const span = document.createElement('span');
+            span.className = isMalicious ? 'text-red-500 font-bold' : 'text-emerald-400 font-bold';
+            el.appendChild(span);
+
+            let i = 0;
+            return new Promise(resolve => {
+                typingInterval = setInterval(() => {
+                    span.textContent += text.charAt(i);
+                    i++;
+                    if(i >= text.length) {
+                        clearInterval(typingInterval);
+                        typingInterval = null;
+                        resolve();
+                    }
+                }, 60); 
+            });
+        }
+
+        function triggerNormalFlow() {
+            if (attackActive || isSimulating) return;
+            isSimulating = true;
+            
+            document.getElementById('btn-normal').disabled = true;
+            document.getElementById('btn-attack').disabled = true;
+
+            // Spawn a normal visitor walking to the reception desk
+            spawnNPC();
+
+            // Pan camera to Public area
+            gsap.to(camera.position, {x: -15, y: 12, z: 20, duration: 1.5});
+            gsap.to(controls.target, {x: -ROOM_WIDTH/4, y: 2, z: 0, duration: 1.5});
+
+            typeURL("public_forms.pdf", false).then(() => {
+                normalFlowTimeout = setTimeout(() => {
+                    normalFlowTimeout = null;
+                    // Reset camera
+                    gsap.to(camera.position, {x: 0, y: 20, z: 35, duration: 2});
+                    gsap.to(controls.target, {x: 0, y: 2, z: 0, duration: 2});
+                    document.getElementById('url-text').innerHTML = baseUrl;
+                    
+                    document.getElementById('btn-normal').disabled = false;
+                    document.getElementById('btn-attack').disabled = false;
+                    isSimulating = false;
+                }, 3000);
+            });
+        }
+
+        async function triggerLFIAttack() {
+            if (attackActive || isSimulating) return;
+            attackActive = true;
+            isSimulating = true;
+            
+            document.getElementById('drag-hint').style.display = 'none';
+
+            // Clear standard NPCs
+            npcs.forEach(n => {
+                gsap.to(n.scale, {x:0, y:0, z:0, duration:0.5, onComplete:()=>scene.remove(n)});
+            });
+            npcs = [];
+
+            // Focus camera on Hacker entry
+            gsap.to(camera.position, {x: -12, y: 15, z: 25, duration: 1.5});
+            gsap.to(controls.target, {x: 0, y: DIVIDER_HEIGHT, z: 0, duration: 1.5});
+
+            // Spawn Hacker at door
+            hacker = createPerson(0x000000, true);
+            hacker.position.set(DOOR_POS_X, 0, DOOR_POS_Z);
+            scene.add(hacker);
+
+            typeURL("../../../etc/passwd", true);
+
+            attackTl = gsap.timeline();
+
+            // 1. Hacker walks to the divider wall
+            attackTl.to(hacker.position, {x: -4, z: 2, duration: 1.5, ease: "power1.inOut"});
+            attackTl.to(hacker.rotation, {y: Math.PI/2, duration: 0.2});
+
+            // 2. Build the "../" stairs to reach over the DIVIDER_HEIGHT (which is 5)
+            const traversalTex = createTraversalTexture();
+            const stepMat = new THREE.MeshStandardMaterial({ map: traversalTex });
+            
+            // Build 3 steps
+            for(let i=0; i<3; i++) {
+                attackTl.call(() => {
+                    const step = new THREE.Mesh(new THREE.BoxGeometry(1.5, 1, 1.5), stepMat);
+                    step.position.set(-3.5 + (i * 1), 0.5 + (i * 1.5), 2);
+                    step.castShadow = true;
+                    step.scale.set(0,0,0);
+                    stairsGroup.add(step);
+                    gsap.to(step.scale, {x: 1, y: 1, z: 1, duration: 0.3, ease: "back.out(2)"});
+                });
+                
+                attackTl.to(hacker.position, {
+                    x: -3.5 + (i * 1), 
+                    y: 1 + (i * 1.5), 
+                    duration: 0.4,
+                    ease: "power2.out"
+                }, "+=0.1");
+            }
+
+            // 3. Jump over the wall gap! (Wall is at X=0, Height=5)
+            attackTl.to(camera.position, {x: 15, z: 25, duration: 2}, "-=0.5"); // Pan camera to right
+            
+            attackTl.to(hacker.position, {
+                x: 1, 
+                y: DIVIDER_HEIGHT + 2, // Arc over wall
+                duration: 0.4,
+                ease: "power1.out"
+            });
+            attackTl.to(hacker.position, {
+                x: 3, 
+                y: 0, // Land on secret floor
+                duration: 0.4,
+                ease: "bounce.out"
+            });
+
+            // 4. Walk to Secret File
+            attackTl.to(hacker.rotation, {y: Math.PI, duration: 0.2});
+            attackTl.to(hacker.position, {x: ROOM_WIDTH/4, z: 5, duration: 1});
+            
+            // 5. Trigger Alarm
+            attackTl.call(() => {
+                triggerAlarmSequence();
+                modalTimeout = setTimeout(() => {
+                    modalTimeout = null;
+                    document.getElementById('data-modal').classList.add('active');
+                }, 800);
+            });
+        }
+
+        function triggerAlarmSequence() {
+            // Darken normal lights, flash red alarm
+            gsap.to(normalRoomLight, {intensity: 0.1, duration: 0.5});
+            gsap.to(secretRoomLight, {intensity: 0.1, duration: 0.5});
+            
+            alarmLight.intensity = 50;
+            gsap.to(alarmLight, {intensity: 10, duration: 0.3, yoyo: true, repeat: -1});
+            
+            gsap.killTweensOf(scene.background);
+            gsap.to(scene.background, {
+                r: 0.2, g: 0, b: 0,
+                duration: 0.5, yoyo: true, repeat: -1,
+                onUpdate: () => scene.fog.color.copy(scene.background)
+            });
+        }
+
+        function closeModal() {
+            document.getElementById('data-modal').classList.remove('active');
+        }
+
+        function resetScene() {
+            closeModal();
+
+            // Stop active timelines, timers, and camera tweens
+            if (attackTl) {
+                attackTl.kill();
+                attackTl = null;
+            }
+            if (typingInterval) {
+                clearInterval(typingInterval);
+                typingInterval = null;
+            }
+            if (normalFlowTimeout) {
+                clearTimeout(normalFlowTimeout);
+                normalFlowTimeout = null;
+            }
+            if (modalTimeout) {
+                clearTimeout(modalTimeout);
+                modalTimeout = null;
+            }
+            gsap.killTweensOf(camera.position);
+            gsap.killTweensOf(controls.target);
+            
+            // Reset Lights
+            gsap.killTweensOf(alarmLight);
+            gsap.killTweensOf(normalRoomLight);
+            gsap.killTweensOf(secretRoomLight);
+            gsap.killTweensOf(scene.background);
+            alarmLight.intensity = 0;
+            normalRoomLight.intensity = 0.8;
+            secretRoomLight.intensity = 0.6;
+            scene.background.set(0x020617);
+            scene.fog.color.set(0x020617);
+
+            // Clean up Hacker & Stairs
+            if(hacker) {
+                gsap.killTweensOf(hacker.position);
+                gsap.killTweensOf(hacker.rotation);
+                scene.remove(hacker);
+                hacker = null;
+            }
+            while(stairsGroup.children.length > 0) {
+                stairsGroup.remove(stairsGroup.children[0]);
+            }
+
+            // Reset Camera
+            gsap.to(camera.position, {x: 0, y: 20, z: 35, duration: 1.5});
+            gsap.to(controls.target, {x: 0, y: 2, z: 0, duration: 1.5});
+
+            document.getElementById('url-text').innerHTML = baseUrl;
+            document.getElementById('btn-normal').disabled = false;
+            document.getElementById('btn-attack').disabled = false;
+            
+            attackActive = false;
+            isSimulating = false;
+        }
+
+        function animate() {
+            requestAnimationFrame(animate);
+            controls.update();
+            renderer.render(scene, camera);
+        }
+
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        }, false);
+
+        window.onload = init3D;
+    </script>
+</body>
+</html>
