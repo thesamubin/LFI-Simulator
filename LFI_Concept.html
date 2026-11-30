@@ -18,6 +18,7 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
     <!-- OrbitControls for mouse interaction -->
     <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+    <script src="js/shared/progress.js"></script>
 
     <style>
         body { margin: 0; overflow: hidden; background-color: #0f172a; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
@@ -118,7 +119,7 @@
                     <br><span class="text-emerald-400 text-xs"><i class="fa-solid fa-mouse"></i> Mouse diye drag kore 360° ghuriye dekhun!</span>
                 </p>
                 <a href="index.html" class="mt-3 inline-flex items-center gap-2 px-3.5 py-1.5 rounded-lg bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-300 border border-emerald-500/40 text-xs font-semibold transition-all">
-                    Lab e try korun &rarr;
+                    Chapter map &rarr;
                 </a>
             </div>
 
@@ -162,7 +163,7 @@
             <h2 class="text-2xl font-bold text-red-500 flex items-center gap-2">
                 <i class="fa-solid fa-skull-crossbones"></i> CRITICAL BREACH!
             </h2>
-            <button onclick="closeModal()" class="text-slate-400 hover:text-white transition-colors"><i class="fa-solid fa-xmark text-2xl"></i></button>
+            <button onclick="closeModal()" aria-label="Close Breach Modal" class="text-slate-300 hover:text-white transition-colors"><i class="fa-solid fa-xmark text-2xl"></i></button>
         </div>
         <p class="text-slate-300 text-sm mb-3">Hacker purbo directory te chole giye (Directory Traversal) server er mul system file access kore feleche!</p>
         <div class="bg-black p-4 rounded-lg border border-slate-700 font-monospace text-sm text-green-400 overflow-x-auto shadow-inner">
@@ -176,6 +177,28 @@ admin:x:1000:1000:Gov Admin:/home/admin:/bin/bash
 DB_HOST=127.0.0.1
 DB_USER=gov_admin
 DB_PASS=Govt@Secure!2026</pre>
+        </div>
+    </div>
+
+    <!-- Chapter 0 Quick Quiz Card -->
+    <div id="ch0-quiz-card" role="dialog" aria-modal="true" class="glass-panel p-6 rounded-2xl shadow-2xl border-2 border-emerald-500/60 w-full max-w-md hidden fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-50">
+        <div class="flex justify-between items-center mb-3 border-b border-slate-700 pb-2">
+            <h2 class="text-lg font-bold text-emerald-400 flex items-center gap-2">
+                <i class="fa-solid fa-clipboard-check"></i> Chapter 0 Quiz
+            </h2>
+            <button onclick="closeCh0Quiz()" aria-label="Close Quiz" class="text-slate-300 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <p class="text-white text-sm font-semibold mb-3">1. <code class="bg-red-500/20 text-red-300 px-1.5 py-0.5 rounded font-mono">../</code> mane ki?</p>
+        <div class="space-y-2" id="ch0-quiz-options">
+            <button type="button" onclick="answerCh0Quiz(0)" class="w-full text-left p-2.5 rounded-lg bg-slate-900 border border-slate-700 hover:border-cyan-400 text-slate-200 text-xs transition-all">Page reload kora</button>
+            <button type="button" onclick="answerCh0Quiz(1)" class="w-full text-left p-2.5 rounded-lg bg-slate-900 border border-slate-700 hover:border-cyan-400 text-slate-200 text-xs transition-all">Ek folder upore (parent) jaowa</button>
+            <button type="button" onclick="answerCh0Quiz(2)" class="w-full text-left p-2.5 rounded-lg bg-slate-900 border border-slate-700 hover:border-cyan-400 text-slate-200 text-xs transition-all">File delete kora</button>
+        </div>
+        <div id="ch0-quiz-feedback" class="mt-3 text-xs hidden"></div>
+        <div id="ch0-next-wrap" class="mt-4 hidden">
+            <a href="lab.html?chapter=1" class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold shadow-lg">
+                Chapter 1 shuru koro &rarr;
+            </a>
         </div>
     </div>
 
@@ -325,8 +348,7 @@ DB_PASS=Govt@Secure!2026</pre>
                 opacity: 1,
                 transparent: true,
                 roughness: 0.1,
-                ior: 1.5,
-                thickness: 0.5
+                ior: 1.5
             });
             // Public Front Left
             createWall(ROOM_WIDTH/4 - 2, WALL_HEIGHT, wallThickness, -ROOM_WIDTH*0.375 - 1, WALL_HEIGHT/2, ROOM_DEPTH/2, glassMat);
@@ -660,10 +682,13 @@ DB_PASS=Govt@Secure!2026</pre>
                 triggerAlarmSequence();
                 modalTimeout = setTimeout(() => {
                     modalTimeout = null;
+                    breachShown = true;
                     document.getElementById('data-modal').classList.add('active');
                 }, 800);
             });
         }
+
+        let breachShown = false;
 
         function triggerAlarmSequence() {
             // Darken normal lights, flash red alarm
@@ -681,12 +706,39 @@ DB_PASS=Govt@Secure!2026</pre>
             });
         }
 
-        function closeModal() {
+        function closeModal(fromReset = false) {
             document.getElementById('data-modal').classList.remove('active');
+            if (!fromReset && breachShown) {
+                document.getElementById('ch0-quiz-card').classList.remove('hidden');
+            }
+        }
+
+        function closeCh0Quiz() {
+            document.getElementById('ch0-quiz-card').classList.add('hidden');
+        }
+
+        function answerCh0Quiz(idx) {
+            const fb = document.getElementById('ch0-quiz-feedback');
+            const nextWrap = document.getElementById('ch0-next-wrap');
+            fb.classList.remove('hidden');
+            if (idx === 1) {
+                fb.className = 'mt-3 p-2.5 rounded-lg bg-emerald-500/20 border border-emerald-500/40 text-xs text-emerald-200';
+                fb.textContent = '✓ Ekdom thik! "../" mane parent (ek folder upore) jaowa — thik jemon hacker wall topke restricted server room-e gelo!';
+                if (window.LFI && LFI.Progress) {
+                    LFI.Progress.passQuiz('ch0');
+                    LFI.Progress.completeChapter('ch0');
+                }
+                nextWrap.classList.remove('hidden');
+            } else {
+                fb.className = 'mt-3 p-2.5 rounded-lg bg-rose-500/20 border border-rose-500/40 text-xs text-rose-200';
+                fb.textContent = '✗ Vul hoyeche! Bhabo toh: hacker-ta 3-ta "../" step baniye wall-er upore (parent level-e) uthechilo. Abar try koro!';
+            }
         }
 
         function resetScene() {
-            closeModal();
+            breachShown = false;
+            closeModal(true);
+            closeCh0Quiz();
 
             // Stop active timelines, timers, and camera tweens
             if (attackTl) {
